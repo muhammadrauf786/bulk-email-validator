@@ -1,0 +1,11 @@
+node_modules/
+vendor/
+__pycache__/
+.env
+*.log
+*.zip
+emails.txt
+results.txt
+*emails*.txt
+*results*.txt
+*.csv

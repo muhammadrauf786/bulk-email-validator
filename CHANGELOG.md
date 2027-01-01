@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- MX parser fixed for Linux and macOS nslookup output: the preference number and trailing dot are stripped from the server name, null MX ("0 .") is skipped instead of becoming a nonsense server, and servers are tried in preference order.
+
 ## [0.1.0] - 2026-12-28
 
 Initial public release, published 2026-12-28.

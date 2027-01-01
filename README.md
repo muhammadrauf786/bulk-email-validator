@@ -13,8 +13,7 @@ Use your own list only. `emails.txt` and `results.txt` are gitignored and must n
 - Credit: syntax, MX and SMTP layers in the right order, no message is sent, twenty thread pool, comma, semicolon and whitespace separated input from a file or the command line.
 - The verdicts are coarse, verified: SMTP 250 and 251 are VALID, while 252, 450, a permanent 550 rejection and 553 are all the same RISKY. Timeouts and refused connections are RISKY too. There is no unknown or catch-all label.
 - There is no catch-all probe, verified by trace: a domain that accepts every invented mailbox reports VALID. Role accounts and disposable domains are not flagged.
-- The MX parser only understands Windows nslookup output, verified: Linux and macOS output keeps the preference number inside the server name, so connections fail and addresses become RISKY for the wrong reason. Null MX is extracted as a nonsense server, verified.
-- MX preference order is ignored, the first server that answers decides, verified, and there is no implicit MX fallback when a domain has no MX records.
+- The MX parser strips the preference number and trailing dot from nslookup output, skips null MX, and tries servers in preference order. There is still no implicit MX fallback when a domain has no MX records.
 - The syntax regex is loose both ways, verified: consecutive dots, leading and trailing dots and hyphen edged labels pass, while quoted local parts, internationalised addresses and trailing dot domains fail. Length limits are unchecked.
 - Output is the label only, no address, reason or server reply, so results match people only by line order. Duplicates are never removed and MX results are never cached, so one company domain can receive hundreds of probes twenty at a time with no throttle.
 - The HELO name and probe sender are fixed values at a domain the operator may not control, with no configuration. Port 25 blocking, reverse DNS and IP reputation are undocumented, and all of them turn real mailboxes RISKY.
@@ -36,7 +35,7 @@ Checked 28 December 2026. There is no test suite, no requirements file and no pa
 ## Build order
 
 1. Remove the committed address list and results from the repository and history, sample with invented example addresses only.
-2. Real DNS resolver instead of nslookup scraping, MX preference order, null MX handling, implicit MX fallback.
+2. Real DNS resolver instead of nslookup scraping, implicit MX fallback.
 3. Proper verdict taxonomy: invalid, unknown, catch-all, risky and valid, with the server reply kept as the reason.
 4. Address plus verdict plus reason in CSV or JSON output, summary counts, honest exit codes.
 5. Per-domain MX caching, deduplication, throttling and backoff.

@@ -20,12 +20,23 @@ def get_mx_records(domain):
             text=True,
             timeout=5
         )
-        mx_records = []
+        found = []
         for line in result.stdout.splitlines():
-            if "mail exchanger =" in line:
-                mx_server = line.split("mail exchanger =")[-1].strip()
-                mx_records.append(mx_server)
-        return mx_records
+            if "mail exchanger =" not in line:
+                continue
+            parts = line.split("mail exchanger =")[-1].strip().split()
+            if not parts:
+                continue
+            if parts[0].isdigit() and len(parts) > 1:
+                preference, mx_server = int(parts[0]), parts[1]
+            else:
+                preference, mx_server = 0, parts[0]
+            mx_server = mx_server.rstrip(".")
+            if not mx_server:
+                continue  # null MX ("0 ."): the domain accepts no mail
+            found.append((preference, mx_server))
+        found.sort()
+        return [mx_server for _, mx_server in found]
     except Exception:
         return []
 
